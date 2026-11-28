@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassroomMedia 控制台</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/console.css') }}">
+</head>
+<body>
+<header>
+  <div class="brand">ClassroomMedia <span id="school-name"></span></div>
+  <div class="status-line">
+    <span id="st-time">--:--</span>
+    <span class="pill" id="st-state">加载中…</span>
+    <span id="st-duty"></span>
+  </div>
+  <a class="logout" href="/logout">退出</a>
+</header>
+
+<main>
+  <section class="card">
+    <h2>发送通知</h2>
+    <textarea id="n-text" rows="2" placeholder="通知内容，将显示在长条并朗读"></textarea>
+    <div class="row">
+      <label>级别
+        <select id="n-level">
+          <option value="normal">普通</option>
+          <option value="strong">较强（上课时段禁用）</option>
+          <option value="urgent">紧急（上课时段禁用）</option>
+        </select>
+      </label>
+      <label>有效分钟 <input id="n-dur" type="number" value="30" min="1" max="720" style="width:70px"></label>
+      <label>朗读遍数 <input id="n-rep" type="number" value="1" min="1" max="5" style="width:60px"></label>
+      <button id="n-send" class="btn green">发送</button>
+    </div>
+    <div class="hint" id="n-hint"></div>
+    <div class="msg" id="n-msg"></div>
+    <ul id="n-list" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>值日管理 <span class="now">今日：<b id="dy-now">-</b></span></h2>
+    <div class="row">
+      <button class="btn" data-dy="skip" title="今日寝室改为明日，明天的寝室顺延">今日寝室顺延</button>
+      <button class="btn" data-dy="clear_personal">清除个人值日</button>
+    </div>
+    <div class="row">
+      <input id="dy-cal" placeholder="校准为指定寝室，如 103寝" style="flex:1">
+      <button id="dy-cal-btn" class="btn">校准</button>
+    </div>
+    <div class="row">
+      <input id="dy-per" placeholder="个人值日：写人名/几人，寝室自动顺延" style="flex:1">
+      <button id="dy-per-btn" class="btn orange">个人值日</button>
+    </div>
+    <div class="row">
+      <textarea id="dy-order" rows="1" placeholder="轮转顺序，逗号分隔，如：101寝,102寝,103寝" style="flex:1"></textarea>
+      <button id="dy-order-btn" class="btn">保存顺序</button>
+    </div>
+    <div class="msg" id="dy-msg"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>作息兼课表
+      <label class="switch"><input type="checkbox" id="sc-enabled"> 启用</label>
+      <button id="sc-add" class="btn small">+ 添加节次</button>
+      <button id="sc-copy" class="btn small">复制到其他天</button>
+    </h2>
+    <div class="tabs-day" id="sc-tabs"></div>
+    <div class="table-wrap">
+      <table id="sc-table">
+        <thead><tr>
+          <th style="width:14%">节次</th>
+          <th style="width:18%">课程名</th>
+          <th style="width:14%">任课老师</th>
+          <th style="width:10%">开始</th>
+          <th style="width:10%">结束</th>
+          <th style="width:10%">类型</th>
+          <th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="sc-save" class="btn green">保存课表</button>
+      <span class="hint">自习课也需填写任课老师（用于判定非自习课上课时段）</span>
+    </div>
+    <div class="msg" id="sc-msg"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>播报与显示设置</h2>
+    <div class="grid2">
+      <label>班级名称 <input id="cf-school" placeholder="如 高一(3)班"></label>
+      <label>提示音
+        <select id="cf-cue">
+          <option value="wav">WAV</option><option value="beep">Beep</option><option value="bell">铃声 \a</option>
+        </select>
+      </label>
+      <label>每日值日播报时间 <input id="cf-bell" placeholder="06:45"></label>
+      <label>课前提醒（分钟） <input id="cf-pre" type="number" min="0" max="30" value="3" style="width:70px"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">值日播报模板（`{dorm}`=寝室号）
+        <input id="cf-dutytpl" placeholder="请 {dorm} 寝室的同学今天值日" style="flex:1;min-width:280px">
+      </label>
+    </div>
+    <div class="grid2">
+      <label>TTS 默认音色
+        <select id="cf-voice" style="min-width:260px">
+          <option value="">（加载中）</option>
+        </select>
+      </label>
+      <label>紧急通知音色（建议男声，冲击力强）
+        <select id="cf-urgent-voice" style="min-width:260px">
+          <option value="">（同默认音色）</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>语速
+        <select id="cf-rate">
+          <option value="-25%">慢 -25%</option>
+          <option value="-10%">稍慢 -10%</option>
+          <option value="-5%">稍慢 -5%</option>
+          <option value="+0%">正常</option>
+          <option value="+10%">稍快 +10%</option>
+          <option value="+25%">快 +25%</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>自定义提示音 WAV
+        <input type="file" id="cf-wav-file" accept=".wav">
+      </label>
+      <span class="hint" id="cf-wav-now">当前：默认 beep.wav</span>
+    </div>
+    <div class="row">
+      <label>长条透明度
+        <input type="range" id="cf-alpha" min="0.5" max="1" step="0.05" value="0.55" style="width:160px">
+        <span id="cf-alpha-v">0.55</span>
+      </label>
+      <label><input type="checkbox" id="cf-bright" checked> 白天浅色（否则夜晚深色）</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="cf-next"> 上下课自动播报</label>
+      <label><input type="checkbox" id="cf-duty"> 每日值日播报</label>
+      <button id="cf-save" class="btn green">保存</button>
+    </div>
+    
+    <div class="row" style="margin-top: 15px; border-top: 1px solid #30363d; padding-top: 15px;">
+      <label style="font-weight: bold; color: #7ee787;">天气配置（和风天气 API）</label>
+    </div>
+    <div class="grid2">
+      <label>API Key <input id="cf-weather-key" placeholder="留空则不显示天气"></label>
+      <label>城市代码 (Location ID) <input id="cf-weather-city" placeholder="如 101010100 (北京)"></label>
+    </div>
+    <div class="hint">注：需注册 <a href="https://id.qweather.com/" target="_blank" style="color:#58a6ff">和风天气</a> 免费开发者账号获取 Key，城市代码填 Location ID。</div>
+
+    <div class="msg" id="cf-msg"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>名言管理（长条2轮播）</h2>
+    <div class="row">
+      <textarea id="quote-text" rows="6" placeholder="一行一条名言，支持多行" style="flex:1; font-family: inherit;"></textarea>
+    </div>
+    <div class="row">
+      <button id="quote-save" class="btn green">保存名言</button>
+      <span class="hint" id="quote-msg"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>安全设置</h2>
+    <div class="row"><input id="sec-old" type="password" placeholder="当前普通密钥" style="flex:1"></div>
+    <div class="row"><input id="sec-new" type="password" placeholder="新普通密钥（≥6 位）" style="flex:1"></div>
+    <div class="row">
+      <input id="sec-new2" type="password" placeholder="再次输入新密钥" style="flex:1">
+      <button id="sec-save" class="btn green">修改密钥</button>
+    </div>
+    <div class="msg" id="sec-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>数据备份与恢复</h2>
+    <div class="row">
+      <a href="/api/backup/export" class="btn blue" style="text-decoration:none;">📥 导出配置备份</a>
+      <span class="hint">将课表、值日、名言等打包为 Zip 下载。</span>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <input type="file" id="backup-file" accept=".zip">
+      <button id="backup-import-btn" class="btn orange">📤 上传并恢复</button>
+    </div>
+    <div class="msg" id="backup-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>临时公告</h2>
+    <div class="row">
+      <input id="d-text" placeholder="临时覆盖长条1显示" style="flex:1">
+      <input id="d-secs" type="number" value="15" min="3" max="3600" style="width:70px">
+      <label><input id="d-speak" type="checkbox"> 朗读</label>
+      <button id="d-send" class="btn blue">发送</button>
+    </div>
+    <div class="msg" id="d-msg"></div>
+  </section>
+
+  <!-- 开发者信息 -->
+  <section class="card wide">
+    <h2>关于 / 开发者信息</h2>
+    <div style="line-height: 1.8; font-size: 13px; color: #c9d1d9; max-width: 800px;">
+      <p><strong>ClassroomMedia 教室多媒体值守系统</strong> <span style="color: #8b949e; margin-left: 10px;">版本 v1.6.7</span></p>
+      <p style="color: #8b949e;">&lt;-&gt; lmj独立设计开发</p>
+      <p>版权归属 @JY_Information_Technology_Joint_Studio <br>[Chief Knowledge Officer] kai / lmj</p>
+      
+      <hr style="border: 0; border-top: 1px solid #30363d; margin: 12px 0;">
+      
+      <p style="font-weight: bold; margin-bottom: 8px;">联系我们：</p>
+      <ul style="list-style: none; padding-left: 0; margin-top: 0;">
+        <li style="margin-bottom: 6px;">🔗 <a href="https://www.jyit.is-a.dev/" target="_blank" style="color: #58a6ff; text-decoration: none;">JY信息开源协作平台 (官方网站)</a></li>
+        <li style="margin-bottom: 6px;">🔗 <a href="https://github.com/lmj-neko" target="_blank" style="color: #58a6ff; text-decoration: none;">个人GitHub：@lmj-neko</a></li>
+        <li style="margin-bottom: 6px;">📧 <a href="mailto:jyitjs@jyit.is-a.dev" style="color: #58a6ff; text-decoration: none;">工作室邮箱：jyitjs@jyit.is-a.dev</a></li>
+        <li style="margin-bottom: 6px;">📧 <a href="mailto:lmj@jyit.is-a.dev" style="color: #58a6ff; text-decoration: none;">私人工作：lmj@jyit.is-a.dev</a></li>
+        <li style="margin-bottom: 6px;">📧 <a href="mailto:lmj.ys@outlook.com" style="color: #58a6ff; text-decoration: none;">私人邮箱：lmj.ys@outlook.com</a></li>
+      </ul>
+      
+      <hr style="border: 0; border-top: 1px solid #30363d; margin: 12px 0;">
+      
+      <p style="color: #8b949e; font-style: italic;">"看到我们的工作室了嘛？或者就这个程序呢？"</p>
+      <p style="color: #8b949e; font-style: italic;">"怎么样？厉害吧~"</p>
+      <p style="color: #8b949e; font-style: italic;">"才不是为了你们才写的这个程序呢..."</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  本机地址 <b id="ft-url">-</b> · 手机与电脑需同一局域网 · 教室端长条免登录直接显示
+</footer>
+<script src="{{ url_for('static', filename='js/console.js') }}"></script>
+</body>
+</html>

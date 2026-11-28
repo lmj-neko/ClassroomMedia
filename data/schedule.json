@@ -1,0 +1,859 @@
+{
+  "enabled": true,
+  "days": {
+    "mon": [
+      {
+        "no": "早读",
+        "course": "英语早读",
+        "teacher": "陈颖",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "化学",
+        "teacher": "程佩东",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "体育",
+        "teacher": "梁世奇",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "初中数学",
+        "teacher": "夏亚丽",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "班会",
+        "teacher": "姜业丽",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "语文晚读",
+        "teacher": "姜业丽",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "姜业丽",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "姜业丽",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ],
+    "tue": [
+      {
+        "no": "早读",
+        "course": "语文早读",
+        "teacher": "姜业丽",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "化学",
+        "teacher": "程佩东",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "英语",
+        "teacher": "陈玺玥",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "科学",
+        "teacher": "吴明君",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "体育",
+        "teacher": "梁世奇",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "英语晚读",
+        "teacher": "陈颖",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "章鸣洋",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "章鸣洋",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ],
+    "wed": [
+      {
+        "no": "早读",
+        "course": "英语早读",
+        "teacher": "陈颖",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "语文",
+        "teacher": "苏一玮",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "数学",
+        "teacher": "夏亚丽",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "体育",
+        "teacher": "梁世奇",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "语文晚读",
+        "teacher": "姜业丽",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "化学",
+        "teacher": "程佩东",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "程佩东",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "程佩东",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ],
+    "thu": [
+      {
+        "no": "早读",
+        "course": "语文早读",
+        "teacher": "姜业丽",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "化学",
+        "teacher": "程佩东",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "英语",
+        "teacher": "陈玺玥",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "英语",
+        "teacher": "陈玺玥",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "社会",
+        "teacher": "马柳生",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "英语晚读",
+        "teacher": "陈颖",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "章鸣洋",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "章鸣洋",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ],
+    "fri": [
+      {
+        "no": "早读",
+        "course": "英语早读",
+        "teacher": "陈颖",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "初中科学",
+        "teacher": "吴明君",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "初中社会",
+        "teacher": "马柳生",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "初中社会",
+        "teacher": "马柳生",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "初中语文",
+        "teacher": "苏一玮",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "初中语文",
+        "teacher": "苏一玮",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "化学",
+        "teacher": "程佩东",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "语文晚读",
+        "teacher": "姜业丽",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "吴建洲",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "吴建洲",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ],
+    "sat": [
+      {
+        "no": "早读",
+        "course": "语文早读",
+        "teacher": "姜业丽",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "化学",
+        "teacher": "程佩东",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "英语晚读",
+        "teacher": "陈颖",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "姜业丽",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "姜业丽",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ],
+    "sun": [
+      {
+        "no": "早读",
+        "course": "化学早读",
+        "teacher": "程佩东",
+        "start": "06:55",
+        "end": "07:20",
+        "type": "class"
+      },
+      {
+        "no": "1",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "07:30",
+        "end": "08:10",
+        "type": "class"
+      },
+      {
+        "no": "2",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "08:20",
+        "end": "09:00",
+        "type": "class"
+      },
+      {
+        "no": "3",
+        "course": "数学",
+        "teacher": "曾志令",
+        "start": "09:25",
+        "end": "10:05",
+        "type": "class"
+      },
+      {
+        "no": "4",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "10:15",
+        "end": "10:55",
+        "type": "class"
+      },
+      {
+        "no": "5",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "11:05",
+        "end": "11:55",
+        "type": "class"
+      },
+      {
+        "no": "6",
+        "course": "物理",
+        "teacher": "吴建洲",
+        "start": "13:50",
+        "end": "14:30",
+        "type": "class"
+      },
+      {
+        "no": "7",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "14:40",
+        "end": "15:20",
+        "type": "class"
+      },
+      {
+        "no": "眼保健操",
+        "course": "眼保健操",
+        "teacher": "班长",
+        "start": "15:30",
+        "end": "15:35",
+        "type": "selfstudy"
+      },
+      {
+        "no": "8",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "15:35",
+        "end": "16:15",
+        "type": "class"
+      },
+      {
+        "no": "晚读",
+        "course": "语文晚读",
+        "teacher": "姜业丽",
+        "start": "16:25",
+        "end": "16:45",
+        "type": "class"
+      },
+      {
+        "no": "晚1",
+        "course": "语文",
+        "teacher": "姜业丽",
+        "start": "17:50",
+        "end": "18:30",
+        "type": "class"
+      },
+      {
+        "no": "晚2",
+        "course": "英语",
+        "teacher": "陈颖",
+        "start": "18:40",
+        "end": "19:20",
+        "type": "class"
+      },
+      {
+        "no": "晚3",
+        "course": "晚自习",
+        "teacher": "陈颖",
+        "start": "19:30",
+        "end": "20:10",
+        "type": "selfstudy"
+      },
+      {
+        "no": "晚4",
+        "course": "晚自习",
+        "teacher": "陈颖",
+        "start": "20:30",
+        "end": "21:40",
+        "type": "selfstudy"
+      }
+    ]
+  }
+}

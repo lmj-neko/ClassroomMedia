@@ -1,0 +1,22 @@
+{
+  "school_name": "博雅4班",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "tts_rate": "+10%",
+  "tts_pitch": "+0Hz",
+  "tts_volume": "+0%",
+  "cue_mode": "wav",
+  "cue_wav": "",
+  "web_port": 8000,
+  "admin_key": "class42026",
+  "broadcast_next": true,
+  "broadcast_duty": true,
+  "duty_bell": "6:45",
+  "duty_template": "请 {dorm} 的同学今天值日",
+  "pre_minutes": 3,
+  "bar_alpha": 0.55,
+  "bar_bright": false,
+  "urgent_voice": "zh-CN-YunjianNeural",
+  "bar_corner_side": "right",
+  "weather_api_key": "",
+  "weather_city": "101010100"
+}

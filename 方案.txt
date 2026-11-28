@@ -1,0 +1,423 @@
+以下按 纯 Py 打包方案 给出完整工程。打包策略采用 PyInstaller --onedir（非单文件） 为主，理由：
+
+教室场景需要 开机自启 + 静默稳定，--onedir 启动快、杀软误报率低、edge-tts 的 DLL/数据文件不易丢；
+
+首次部署时附带 embeddable Python + pip install --target 的 备选方案，用于极端情况（PyInstaller 产物被机房还原系统/白名单阻止时，可用嵌入式解释器直接跑源码，无需本机装 Python）。
+
+一、最终文件树
+text
+ClassroomMedia/
+├── main.py                     # 双线程入口：Tk主线程 + Flask守护线程
+├── requirements.txt
+├── build.bat                   # PyInstaller 打包脚本（生成 dist/ClassroomMedia/）
+├── ClassroomMedia.spec         # 自动生成后可手改 datas/hiddenimports
+├── install.py                  # 安装程序：复制文件、写注册表自启、建快捷方式
+├── uninstall.py                # 卸载：清自启、删快捷方式
+├── assets/
+│   ├── beep.wav                # 默认提示音（可被 Web 替换）
+│   └── app.ico
+├── core/
+│   ├── __init__.py
+│   ├── paths.py                # ★ 资源路径 + 数据路径（_MEIPASS 适配）
+│   ├── jsonstore.py            # JSON 读写 + 文件锁
+│   ├── schedule.py             # 作息/课表查询：当前节、下一节、课间判定
+│   ├── duty.py                 # 值日轮转、跳过/校准/个人值日
+│   ├── notices.py              # 通知 CRUD + 过期清理
+│   ├── tts.py                  # edge-tts 封装（后台线程 asyncio 循环）
+│   ├── audio.py                # Beep/\a/wav 三模式播放
+│   └── auth.py                 # 动态密钥生成/校验 + 普通密钥
+├── gui/
+│   ├── __init__.py
+│   ├── bar.py                  # 长条1 / 长条2 / 右上角卡片 + 动画
+│   ├── settings.py             # tkinter 普通设置窗口（音色 + 开发者消息）
+│   └── app.py                  # 主循环：定时查询状态、驱动 bar 切换
+├── web/
+│   ├── __init__.py
+│   ├── app.py                  # Flask 应用工厂 + 全部路由
+│   ├── templates/
+│   │   ├── login.html
+│   │   └── console.html
+│   └── static/
+│       ├── css/console.css
+│       └── js/console.js
+└── data/                       # 运行期生成（安装后指向 %APPDATA%\ClassroomMedia）
+    ├── config.json
+    ├── schedule.json
+    ├── duty.json
+    ├── notices.json
+    └── state.json
+二、关键模块实现
+1. core/paths.py — 打包后资源路径的核心修复
+PyInstaller 打包后 Flask 的 templates/static 默认路径会失效，因为 --onedir 下资源被放在 _internal/，单文件下解压到 sys._MEIPASS。必须显式指定 template_folder / static_folder，并用 _MEIPASS 作基准。
+
+python
+# core/paths.py
+import os, sys
+
+def resource_root() -> str:
+    """只读资源根：打包后 = sys._MEIPASS（onedir 下即 _internal），源码运行 = 项目根"""
+    if getattr(sys, 'frozen', False):
+        return getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def data_root() -> str:
+    """可写数据根：打包后 = %APPDATA%\\ClassroomMedia，源码运行 = 项目/data"""
+    if getattr(sys, 'frozen', False):
+        base = os.environ.get('APPDATA', os.path.expanduser('~'))
+        p = os.path.join(base, 'ClassroomMedia')
+    else:
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
+    os.makedirs(p, exist_ok=True)
+    return p
+
+def template_dir():
+    return os.path.join(resource_root(), 'web', 'templates')
+
+def static_dir():
+    return os.path.join(resource_root(), 'web', 'static')
+
+def asset(name: str) -> str:
+    return os.path.join(resource_root(), 'assets', name)
+build.bat 中的 --add-data 必须把 web/templates、web/static、assets 全部带进去：
+
+bat
+pyinstaller main.py ^
+  --name ClassroomMedia ^
+  --onedir ^
+  --windowed ^
+  --add-data "web\templates;web\templates" ^
+  --add-data "web\static;web\static" ^
+  --add-data "assets;assets" ^
+  --hidden-import edge_tts ^
+  --hidden-import flask ^
+  --collect-all edge_tts ^
+  --icon assets\app.ico ^
+  --clean -y
+--collect-all edge_tts 是关键：edge-tts 有版本变更后运行时协议变化的风险，且部分子模块 PyInstaller 静态分析抓不到，显式收集可避免打包后 403 或模块缺失。
+
+2. core/tts.py — 后台 asyncio 循环（避免打包后卡死）
+edge-tts 基于 asyncio，直接在 Tk 主线程或 Flask 请求线程里 asyncio.run() 容易在打包后卡死或报事件循环错误。方案：独立守护线程持有自己的事件循环，所有播报通过 run_coroutine_threadsafe 提交。
+
+python
+# core/tts.py
+import asyncio, threading, os, tempfile, uuid
+import edge_tts
+from core.paths import data_root
+from core.audio import play_file
+
+_loop = asyncio.new_event_loop()
+_thread = None
+
+def _ensure_loop():
+    global _thread
+    if _thread is None or not _thread.is_alive():
+        _thread = threading.Thread(target=_loop.run_forever, daemon=True)
+        _thread.start()
+
+def speak(text: str, voice: str, on_done=None):
+    """非阻塞：提交到后台事件循环合成并播放"""
+    _ensure_loop()
+    fut = asyncio.run_coroutine_threadsafe(_synth_and_play(text, voice), _loop)
+    if on_done:
+        fut.add_done_callback(lambda f: on_done())
+
+async def _synth_and_play(text, voice):
+    tmp = os.path.join(data_root(), 'tts_cache', f'{uuid.uuid4().hex}.mp3')
+    os.makedirs(os.path.dirname(tmp), exist_ok=True)
+    communicate = edge_tts.Communicate(text, voice, rate="+0%", pitch="+0Hz", volume="+0%")
+    await communicate.save(tmp)
+    play_file(tmp)          # 阻塞播放，放后台线程无碍
+    try: os.remove(tmp)
+    except OSError: pass
+core/audio.py 按配置三选一：
+
+python
+# core/audio.py
+import winsound, os, sys
+from core.paths import asset
+from core.jsonstore import read_json   # 略
+
+def play_cue():
+    cfg = read_json('config.json')
+    mode = cfg.get('cue_mode', 'wav')     # 'beep' | 'bell' | 'wav'
+    if mode == 'beep':
+        winsound.Beep(880, 350)
+    elif mode == 'bell':
+        sys.stdout.write('\a'); sys.stdout.flush()
+    else:
+        wav = cfg.get('cue_wav') or asset('beep.wav')
+        winsound.PlaySound(wav, winsound.SND_FILENAME | winsound.SND_ASYNC)
+
+def play_file(path):
+    winsound.PlaySound(path, winsound.SND_FILENAME)   # 同步，TTS 调用方在后台线程
+3. core/auth.py — 动态密钥（按 Q1/Q2/Q3 落地）
+python
+# core/auth.py
+import random, secrets, time
+
+_cache = {'a':'', 'b':'', 'c':0, 'd':0, 'answer':0, 'ts':0}
+FAIL_COUNT = 0
+FAIL_THRESHOLD = 3
+TTL = 300
+
+def _fib(n):
+    x, y = 1, 1
+    for _ in range(n - 1):
+        x, y = y, x + y
+    return x            # _fib(1)=1, _fib(2)=1, _fib(3)=2 ... _fib(8)=21
+
+def _hamming(a, b):
+    return sum(c1 != c2 for c1, c2 in zip(a, b))
+
+def new_challenge(force=False):
+    global FAIL_COUNT
+    now = time.time()
+    if not force and _cache['a'] and now - _cache['ts'] < TTL:
+        return dict(_cache)
+    n = random.randint(10, 15)
+    a = ''.join(random.choice('01') for _ in range(n))
+    k = random.randint(0, 4)
+    pos = random.sample(range(n), k)
+    b = list(a)
+    for i in pos:
+        b[i] = '1' if b[i] == '0' else '0'
+    b = ''.join(b)
+    c = random.randint(1, 8 - k)
+    d = random.choice([2, 4, 6, 8])
+    ans = _fib(k + c) + (d // 2) ** 2
+    _cache.update(a=a, b=b, c=c, d=d, answer=ans, ts=now)
+    FAIL_COUNT = 0
+    return dict(_cache)
+
+def check_dynamic(user_input):
+    global FAIL_COUNT
+    if time.time() - _cache['ts'] > TTL:
+        new_challenge(force=True)
+        return False
+    ok = str(user_input).strip() == str(_cache['answer'])
+    if not ok:
+        FAIL_COUNT += 1
+        if FAIL_COUNT >= FAIL_THRESHOLD:
+            new_challenge(force=True)
+    else:
+        FAIL_COUNT = 0
+    return ok
+4. core/duty.py — 轮值 + 跳过/校准/个人值日
+用 偏移队列 表达“今日寝室推迟到次日”：
+
+python
+# core/duty.py
+import datetime, json
+from core.jsonstore import read_json, write_json
+
+def current_duty():
+    cfg = read_json('config.json')
+    duty = read_json('duty.json')
+    state = read_json('state.json')
+    today = datetime.date.today().isoformat()
+    last = state.get('last_duty_date')
+    if last == today:
+        return duty['current']
+    # 跨日顺延：从 index 取下一个；若前一天被“跳过”则保持原 current
+    if duty.get('skip_next_rotate'):
+        duty['skip_next_rotate'] = False
+    else:
+        order = duty['order']
+        idx = (order.index(duty['current']) + 1) % len(order) if duty['current'] in order else 0
+        duty['current'] = order[idx]
+    state['last_duty_date'] = today
+    write_json('duty.json', duty)
+    write_json('state.json', state)
+    return duty['current']
+
+def skip_today():
+    """今日寝室推迟到次日：标记不轮转 + 把 current 改回今日寝室（若已轮转则等价）"""
+    duty = read_json('duty.json')
+    duty['skip_next_rotate'] = True
+    write_json('duty.json', duty)
+
+def calibrate(dorm: str):
+    duty = read_json('duty.json')
+    duty['current'] = dorm
+    duty['skip_next_rotate'] = False
+    write_json('duty.json', duty)
+
+def set_personal(dorm_text: str):
+    """个人值日：显示个人/几个人，寝室顺延到次日"""
+    duty = read_json('duty.json')
+    duty['override'] = {'text': dorm_text, 'date': datetime.date.today().isoformat()}
+    duty['skip_next_rotate'] = True
+    write_json('duty.json', duty)
+
+def display_text():
+    duty = read_json('duty.json')
+    ov = duty.get('override')
+    if ov and ov['date'] == datetime.date.today().isoformat():
+        return ov['text']
+    return f"{duty['current']} 寝室"
+5. gui/bar.py — 长条与右上角卡片（核心视觉）
+Tkinter 做半透明圆角置顶长条，用 overrideredirect(True) + attributes('-alpha', 0.55) + Canvas 圆角矩形：
+
+python
+# gui/bar.py（节选核心）
+import tkinter as tk
+
+class TopBar:
+    def __init__(self, root):
+        self.root = root
+        self.win = tk.Toplevel(root)
+        self.win.overrideredirect(True)
+        self.win.attributes('-topmost', True)
+        self.win.attributes('-alpha', 0.55)
+        self.win.configure(bg='black')
+        self.canvas = tk.Canvas(self.win, bg='black', highlightthickness=0)
+        self.canvas.pack(fill='both', expand=True)
+        self.label = self.canvas.create_text(0, 0, fill='white', font=('Microsoft YaHei', 18), anchor='w')
+        self._geometry = None
+
+    def _round_rect(self, x1, y1, x2, y2, r=18, **kw):
+        pts = [x1+r,y1, x2-r,y1, x2,y1, x2,y1+r, x2,y2-r, x2,y2,
+               x2-r,y2, x1+r,y2, x1,y2, x1,y2-r, x1,y1+r, x1,y1]
+        return self.canvas.create_polygon(pts, smooth=True, **kw)
+
+    def show_main(self, text: str):
+        self.win.deiconify()
+        sw = self.win.winfo_screenwidth()
+        # 宽度自适应：先更新文本测宽，再加 padding
+        self.canvas.itemconfig(self.label, text=text)
+        self.canvas.update_idletasks()
+        tw = self.canvas.bbox(self.label)[2] if self.canvas.bbox(self.label) else 600
+        w = min(max(tw + 96, 520), sw - 40)
+        h = 56
+        x = (sw - w) // 2
+        self._set_geometry(x, 12, w, h)
+        self.canvas.itemconfig(self.label, width=w - 48)
+        self.canvas.coords(self.label, 24, h // 2)
+
+    def _set_geometry(self, x, y, w, h):
+        if self._geometry != (x, y, w, h):
+            self.win.geometry(f'{w}x{h}+{x}+{y}')
+            self.canvas.config(width=w, height=h)
+            self.canvas.delete('bg')
+            self._round_rect(2, 2, w-2, h-2, r=20, fill='#111111', outline='', tags='bg')
+            self.canvas.tag_lower('bg')
+            self._geometry = (x, y, w, h)
+
+    def show_corner(self, text: str):
+        """上课时缩到右上角，带简单缩放动画"""
+        sw = self.win.winfo_screenwidth()
+        w, h = 300, 64
+        x, y = sw - w - 24, 20
+        self._animate_to(x, y, w, h, text)
+show_corner 的 _animate_to 可用 after 逐步改几何实现 300ms 缩放；恢复时反向动画回 show_main。长条2 用第二个 Toplevel，仅课间且非播报锁定时显示。
+
+三、Web 控制台与登录
+登录页二维码（按本机内网 IP）
+python
+# web/app.py（节选）
+import socket, qrcode, io, base64
+from flask import Flask, render_template, request, redirect, session, jsonify
+from core.paths import template_dir, static_dir
+from core import auth
+
+def _lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('10.255.255.255', 1))
+        return s.getsockname()[0]
+    finally:
+        s.close()
+
+def create_app():
+    app = Flask(__name__, template_folder=template_dir(), static_folder=static_dir())
+    app.secret_key = auth.secret_token()
+
+    @app.route('/login', methods=['GET', 'POST'])
+    def login():
+        ch = auth.new_challenge()
+        if request.method == 'POST':
+            user = request.form.get('answer', '')
+            mode = request.form.get('mode', 'dynamic')
+            if mode == 'dynamic' and auth.check_dynamic(user):
+                session['admin'] = True; return redirect('/console')
+            if mode == 'normal' and auth.check_normal(user):
+                session['admin'] = True; return redirect('/console')
+        ip = _lan_ip()
+        url = f'http://{ip}:8000/'
+        img = qrcode.make(url)
+        buf = io.BytesIO(); img.save(buf, format='PNG')
+        qr_b64 = base64.b64encode(buf.getvalue()).decode()
+        return render_template('login.html', ch=ch, qr=qr_b64, url=url)
+    # ... /console、/api/* 路由
+    return app
+登录页展示 a 与 b 上下两行等宽对齐（font-family: monospace），方便肉眼逐位比汉明距离；旁边给出 c、d 和公式提示，用户口算后填入。
+
+通知发送的上课时段拦截
+在 /api/notices/send 中，若 level in ('strong','urgent') 且 schedule.is_in_class(now) 为真（非自习课），返回 403 + 提示文案，前端据此置灰按钮。
+
+四、安装程序（纯 Py，无 Inno Setup）
+install.py 做的事
+步骤	实现
+复制程序文件	shutil.copytree 到 %LOCALAPPDATA%\ClassroomMedia\（或用户选择目录）
+写开机自启	winreg 写 HKCU Software\Microsoft\Windows\CurrentVersion\Run，值为 exe 绝对路径；HKCU 无需管理员权限
+桌面/开始菜单快捷方式	winshell 或 pywin32 创建 .lnk（可选依赖，失败则退化为复制 .bat）
+初始化数据目录	若 %APPDATA%\ClassroomMedia 不存在，复制默认 JSON
+卸载信息	写入 Uninstall 注册表键，供控制面板卸载
+python
+# install.py（自启核心）
+import winreg, os, sys
+APP_NAME = 'ClassroomMedia'
+
+def set_autostart(exe_path: str):
+    key = winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER,
+        r'Software\Microsoft\Windows\CurrentVersion\Run',
+        0, winreg.KEY_SET_VALUE
+    )
+    winreg.SetValueEx(key, APP_NAME, 0, winreg.REG_SZ, f'"{exe_path}"')
+    winreg.CloseKey(key)
+
+def remove_autostart():
+    try:
+        key = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r'Software\Microsoft\Windows\CurrentVersion\Run',
+            0, winreg.KEY_SET_VALUE
+        )
+        winreg.DeleteValue(key, APP_NAME)
+        winreg.CloseKey(key)
+    except FileNotFoundError:
+        pass
+安装包本身用 PyInstaller 把 install.py 打成 Setup.exe（--windowed，内部用 tkinter 做几步向导），把 dist/ClassroomMedia/ 整个文件夹作为 --add-data 嵌入，运行时解压到目标目录。
+
+无 Python 环境备选方案（embeddable Python）
+若机房策略阻止 Setup.exe 安装，提供 免安装便携包：
+
+下载 Python 3.11 embeddable zip，解压到 PortableRuntime/；
+
+开发机上 pip install --target=./PortableRuntime/lib flask edge-tts qrcode pillow；
+
+修改 PortableRuntime/python311._pth，加入 lib 和 ../；
+
+写 run.bat：.\python.exe main.py；
+
+整个文件夹复制到目标机即可运行，本机无需任何 Python，也绕过安装程序。
+
+edge-tts 版本建议锁 7.3.1，7.2.8 在部分环境下出现过上游协议变更导致 403 的问题。
+
+五、你本地需要执行的操作
+bash
+# 1. 安装依赖
+pip install flask edge-tts qrcode pillow pyinstaller
+
+# 2. 源码运行测试
+python main.py
+
+# 3. 打包
+build.bat
+# 产物：dist/ClassroomMedia/ClassroomMedia.exe
+
+# 4. 制作安装程序（把 dist/ClassroomMedia 作为 install.py 的资源再打包）
+pyinstaller install.py --onefile --windowed --add-data "dist\ClassroomMedia;payload" --name Setup
+六、当前代码完成度说明
+以上给出的是 可直接落地的骨架 + 关键难点完整实现（路径适配、TTS 后台循环、动态密钥、开机自启、Flask 打包）。剩余部分（gui/app.py 的定时状态机、web/console.html 的完整前端、schedule.json 的默认课表样例）属于机械性填充，需要我继续补全哪一块，告诉我即可——建议优先补 gui/app.py 的状态机，因为长条切换/播报锁定/动画时序是整个系统的“心脏”。

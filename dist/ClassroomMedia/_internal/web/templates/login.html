@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassroomMedia · 管理登录</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0d1117; color: #e6edf3;
+    font-family: "Microsoft YaHei", system-ui, sans-serif; padding: 16px;
+  }
+  .card {
+    width: 100%; max-width: 520px; background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 28px; box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .sub { color: #9ba7b4; font-size: 13px; margin-bottom: 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; text-align: center; padding: 8px 0; border-radius: 8px; cursor: pointer;
+    background: #21262d; border: 1px solid #30363d; font-size: 14px; color: #9ba7b4;
+  }
+  .tab.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .bits {
+    font-family: Consolas, "Courier New", monospace; font-size: 20px; letter-spacing: 6px;
+    background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 10px; line-height: 1.7; user-select: all;
+  }
+  .bits .lbl { color: #9ba7b4; letter-spacing: 0; font-size: 13px; margin-right: 10px; }
+  .formula {
+    background: #0d1117; border: 1px dashed #30363d; border-radius: 8px;
+    padding: 10px 14px; font-size: 13px; color: #a5d6ff; margin-bottom: 16px; line-height: 1.9;
+  }
+  .formula code { font-family: Consolas, monospace; color: #7ee787; }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #30363d;
+    background: #0d1117; color: #e6edf3; font-size: 16px; margin-bottom: 12px;
+  }
+  button.submit {
+    width: 100%; padding: 11px; border: none; border-radius: 8px; cursor: pointer;
+    background: #238636; color: #fff; font-size: 15px;
+  }
+  button.submit:hover { background: #2ea043; }
+  .error { color: #f85149; font-size: 13px; margin-bottom: 10px; min-height: 18px; }
+  .refresh { color: #58a6ff; font-size: 12px; cursor: pointer; margin-bottom: 14px; display: inline-block; }
+  .qr-wrap { display: flex; gap: 16px; align-items: center; margin: 16px 0; }
+  .qr-wrap img { width: 108px; height: 108px; border-radius: 8px; background: #fff; padding: 4px; }
+  .qr-wrap .tip { font-size: 12px; color: #9ba7b4; line-height: 1.8; }
+  .qr-wrap .tip b { color: #e6edf3; font-family: Consolas, monospace; }
+  .hint { font-size: 12px; color: #9ba7b4; margin-top: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>ClassroomMedia 管理台</h1>
+  <div class="sub">教室多媒体值守系统 · 仅限 授权教师/学生管理员 登录</div>
+
+  <div class="tabs">
+    <div class="tab on" data-panel="dyn">动态密钥</div>
+    <div class="tab" data-panel="nrm">普通密钥</div>
+  </div>
+
+  <!-- 动态密钥面板 -->
+  <form method="post" class="panel on" id="panel-dyn">
+    <input type="hidden" name="mode" value="dynamic">
+    <div class="bits">
+      <div><span class="lbl">a =</span>{{ ch.a }}</div>
+      <div><span class="lbl">b =</span>{{ ch.b }}</div>
+    </div>
+    <div class="formula">
+      <code>c = {{ ch.c }}</code><br>
+      <code>d = {{ ch.d }}</code><br>
+      Key_tip:汉、斐、半、方
+    </div>
+    <input type="text" name="answer" placeholder="输入计算结果（整数）" autocomplete="off" autofocus>
+    <div class="error">{{ error if error_mode == 'dynamic' else '' }}</div>
+    <button class="submit" type="submit">验证进入</button>
+    <span class="refresh" onclick="location.reload()">换一道题（5 分钟未作答自动更换）</span>
+  </form>
+
+  <!-- 普通密钥面板 -->
+  <form method="post" class="panel" id="panel-nrm">
+    <input type="hidden" name="mode" value="normal">
+    <input type="password" name="answer" placeholder="输入普通管理密钥" autocomplete="off">
+    <div class="error">{{ error if error_mode == 'normal' else '' }}</div>
+    <button class="submit" type="submit">验证进入</button>
+  </form>
+
+  {% if qr %}
+  <div class="qr-wrap">
+    <img src="data:image/png;base64,{{ qr }}" alt="登录二维码">
+    <div class="tip">手机扫码打开本页<br>本机内网地址<br><b>{{ url }}</b></div>
+  </div>
+  {% endif %}
+
+  <div class="hint">连续错 3 次将自动换题。动态题每 5 分钟轮换一次。</div>
+</div>
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const initialMode = "{{ error_mode or 'dynamic' }}";
+  tabs.forEach(t => {
+    t.onclick = () => {
+      tabs.forEach(x => x.classList.remove('on'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+      t.classList.add('on');
+      document.getElementById('panel-' + t.dataset.panel).classList.add('on');
+    };
+  });
+  if (initialMode === 'normal') {
+    tabs.forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+    document.querySelector('.tab[data-panel=nrm]').classList.add('on');
+    document.getElementById('panel-nrm').classList.add('on');
+  }
+</script>
+</body>
+</html>
