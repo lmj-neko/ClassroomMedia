@@ -55,3 +55,4 @@ pyinstaller install.py --onefile --windowed ^
 | gui/app.py | 状态机：长条切换/课间/值日/通知播报时序 |
 | web/app.py | 登录二维码、课表/值日/通知 API，上课时强通知 403 |
 | install.py | HKCU 自启 + 快捷方式 + 卸载登记 |
+"# ClassroomMedia" 
